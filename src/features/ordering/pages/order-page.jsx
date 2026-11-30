@@ -94,7 +94,10 @@ export default function OrderPage() {
             )}
 
             {table && !serving && (
-                <Panel title={`${table.name} đang trống`} description={`${table.capacity} chỗ`}>
+                <Panel
+                    title={table.tableStatus === "RESERVED" ? `${table.name} — khách đã đến` : `${table.name} đang trống`}
+                    description={`${table.capacity} chỗ`}
+                >
                     <Button disabled={createInvoice.isPending} onClick={() => createInvoice.mutate(table.id)}>
                         Mở bàn và gọi món
                     </Button>

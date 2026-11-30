@@ -142,7 +142,7 @@ export default function FloorPage() {
 
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 <KpiCard label="Đang có khách" value={`${occupied} / ${tables.length} bàn`} note={`${occupancy}% công suất`} />
-                <KpiCard label="Đã đặt, chưa đến" value={`${reserved} bàn`} note={`${todayCount} lượt đặt còn xử lý trong ngày`} />
+                <KpiCard label="Khách đã đến, chờ mở bàn" value={`${reserved} bàn`} note={`${todayCount} lượt đặt còn xử lý trong ngày`} />
                 <KpiCard label="Sẵn sàng đón khách" value={`${available} bàn`} note="Có thể xếp khách ngay" />
                 <KpiCard label="Đang bảo trì" value={`${maintenance} bàn`} note="Tạm ngưng sử dụng" />
             </div>

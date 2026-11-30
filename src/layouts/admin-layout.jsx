@@ -19,7 +19,10 @@ export default function AdminLayout() {
 
   const isAdmin = !!user?.roles?.includes("ROLE_ADMIN")
   const nav = isAdmin ? ADMIN_NAV : STAFF_NAV
-  const current = nav.find((item) => item.to && pathname.startsWith(item.to))
+
+  const current = nav
+    .filter((item) => item.to && (pathname === item.to || (!item.end && pathname.startsWith(`${item.to}/`))))
+    .sort((a, b) => b.to.length - a.to.length)[0]
   const today = dayjs().locale("vi").format("dddd, D [tháng] M, YYYY")
 
   return (

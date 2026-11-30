@@ -1,9 +1,6 @@
 import { cn } from "@/lib/utils"
 
-/**
- * Tabs điều khiển ngoài: <Tabs tabs={[{value,label}]} value onChange />
- * Figma: tab px-14 py-11, chữ 12px, viền dưới 2px; tab chọn: viền primary + chữ rose + semibold
- */
+
 export function Tabs({ tabs, value, onChange, label = "Chế độ xem", className }) {
   return (
     <div

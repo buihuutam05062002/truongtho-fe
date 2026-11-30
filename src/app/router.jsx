@@ -65,16 +65,16 @@ export const router = createBrowserRouter([
                     {path: "order", lazy: page(() => import("@/features/ordering/pages/order-page")) },
                     {path: "my-tables", lazy: page(() => import("@/features/staff/pages/my-tables-page"))},
                     {path: "reservations", lazy: page(() => import("@/features/admin/pages/reservations-page"))},
-                    {path: "tables", lazy: page(() => import("@/features/floor/pages/floor-page")) },
-                    {path: "products", lazy: page(() => import("@/features/product/pages/products-page"))},
-                    {path: "employees", lazy: page(() => import("@/features/employee/pages/employees-page"))},
                     {
                         element: <ProtectedRoute roles={["ROLE_ADMIN"]} />,
                         children: [
+                            {path: "tables", lazy: page(() => import("@/features/floor/pages/floor-page")) },
+                            {path: "products", lazy: page(() => import("@/features/product/pages/products-page"))},
+                            {path: "employees", lazy: page(() => import("@/features/employee/pages/employees-page"))},
                             {path: "users", lazy: page(() => import("@/features/user/pages/users-page"))},
+                            {path: "reports", lazy: page(() => import("@/features/report/pages/report-page"))},
                         ],
                     },
-                    {path: "reports", lazy: page(() => import("@/features/report/pages/report-page"))}
                 ]
             
             },
