@@ -20,9 +20,16 @@ import { useReservations, useUpdateReservationStatus } from "@/features/reservat
 import { TableMap } from "../components/table-map"
 import { ReservationDetail } from "../components/reservation-detail"
 import { SeatTableDialog } from "@/features/reservation/components/seat-table-dialog"
-const RESERVATION_PARAMS = { page: 0, size: 50, sort: "reservationTime,desc" }
-
 const ACTIVE_STATUSES = Object.keys(NEXT_ACTIONS)
+
+// From the start of today onward, nearest first, so today's bookings are always on page 0.
+const reservationParams = () => ({
+    page: 0,
+    size: 100,
+    sort: "reservationTime,asc",
+    from: dayjs().startOf("day").format("YYYY-MM-DDTHH:mm:ss"),
+    statuses: ACTIVE_STATUSES.join(","),
+})
 
 const tab = (active) =>
     cn(
@@ -45,7 +52,7 @@ function ReservationStatusCell({ reservation, now }) {
 
 export default function FloorPage() {
     const tablesQuery = useTables()
-    const reservationsQuery = useReservations(RESERVATION_PARAMS)
+    const reservationsQuery = useReservations(reservationParams())
     const updateStatus = useUpdateReservationStatus()
     const removeTable = useDeleteTable()
 

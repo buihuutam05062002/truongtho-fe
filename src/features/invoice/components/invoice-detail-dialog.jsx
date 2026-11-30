@@ -56,7 +56,10 @@ export function InvoiceDetailDialog({ invoiceId, onClose }) {
         }
         if (status === "PAID") toast.success("Đã nhận thanh toán chuyển khoản")
     })
-    const canPay = isPending && Number(invoice?.totalAmount) > 0
+    const total = Number(invoice?.totalAmount) || 0
+    // QR needs a real amount; cash may close a fully-discounted (0 ₫) bill that still has items.
+    const canPayQr = isPending && total > 0
+    const canPay = isPending && (total > 0 || (total === 0 && (invoice?.details?.length ?? 0) > 0))
     const busy =
         payCash.isPending ||
         createQr.isPending ||
@@ -178,7 +181,7 @@ export function InvoiceDetailDialog({ invoiceId, onClose }) {
                                     <Button variant="outline" disabled={busy} onClick={() => setConfirmCancel(true)}>
                                         Hủy đơn
                                     </Button>
-                                    <Button variant="outline" disabled={busy || !canPay} onClick={handleQr}>
+                                    <Button variant="outline" disabled={busy || !canPayQr} onClick={handleQr}>
                                         {qrUrl ? "Tạo lại mã QR" : "Thanh toán QR"}
                                     </Button>
                                     <Button disabled={busy || !canPay} onClick={() => payCash.mutate(invoiceId)}>
