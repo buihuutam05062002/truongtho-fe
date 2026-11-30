@@ -12,7 +12,16 @@ import { useMyInvoices } from "@/features/invoice/hooks"
 import { STATUS_LABEL, STATUS_TONE } from "@/features/reservation/constants"
 import { useReservations } from "@/features/reservation/hooks"
 
-const RESERVATION_PARAMS = { page: 0, size: 100, sort: "reservationTime,desc" }
+const ISO = "YYYY-MM-DDTHH:mm:ss"
+// Ask the API for today's open bookings only, so they cannot be pushed out by later days.
+const todayParams = () => ({
+    page: 0,
+    size: 100,
+    sort: "reservationTime,asc",
+    from: dayjs().startOf("day").format(ISO),
+    to: dayjs().endOf("day").format(ISO),
+    statuses: "PENDING,CONFIRMED",
+})
 
 function elapsed(issuedAt) {
     const minutes = Math.max(0, dayjs().diff(dayjs(issuedAt), "minute"))
@@ -23,7 +32,7 @@ function elapsed(issuedAt) {
 export default function MyTablesPage() {
     const [selectedId, setSelectedId] = useState(null)
     const mine = useMyInvoices()
-    const reservationsQuery = useReservations(RESERVATION_PARAMS)
+    const reservationsQuery = useReservations(todayParams())
 
     const invoices = mine.data ?? []
     const subtotal = invoices.reduce((sum, i) => sum + (Number(i.totalAmount) || 0), 0)

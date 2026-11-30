@@ -1,6 +1,8 @@
 import { useState } from "react"
 import dayjs from "dayjs"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/dashboard/panel"
 import { DataTable } from "@/components/dashboard/data-table"
@@ -13,11 +15,24 @@ import { SeatTableDialog } from "@/features/reservation/components/seat-table-di
 export default function ReservationsPage() {
   const navigate = useNavigate()
   const [page, setPage] = useState(0)
+  // Default view: bookings from today onward, nearest first.
+  const [fromDate, setFromDate] = useState(dayjs().format("YYYY-MM-DD"))
+  const [toDate, setToDate] = useState("")
+  const [status, setStatus] = useState("")
   const { data, isLoading, isError, error } = useReservations({
     page,
     size: 10,
-    sort: "createdAt,desc",
+    sort: "reservationTime,asc",
+    from: fromDate ? `${fromDate}T00:00:00` : undefined,
+    // `to` is exclusive on the API, so send the start of the day after the chosen end date.
+    to: toDate ? dayjs(toDate).add(1, "day").format("YYYY-MM-DDT00:00:00") : undefined,
+    statuses: status || undefined,
   })
+  const changeFilter = (setter) => (value) => {
+    setter(value)
+    setPage(0)
+  }
+  const hasFilter = fromDate || toDate || status
   const updateStatus = useUpdateReservationStatus()
   const [seating, setSeating] = useState(null)
   const columns = [
@@ -78,6 +93,54 @@ export default function ReservationsPage() {
         title="Danh sách đặt bàn"
         description={data ? `${data.totalElements} yêu cầu` : undefined}
       >
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <label className="space-y-1 text-xs text-muted-foreground">
+            Từ ngày
+            <Input
+              type="date"
+              value={fromDate}
+              max={toDate || undefined}
+              onChange={(e) => changeFilter(setFromDate)(e.target.value)}
+              className="w-[160px]"
+            />
+          </label>
+          <label className="space-y-1 text-xs text-muted-foreground">
+            Đến ngày
+            <Input
+              type="date"
+              value={toDate}
+              min={fromDate || undefined}
+              onChange={(e) => changeFilter(setToDate)(e.target.value)}
+              className="w-[160px]"
+            />
+          </label>
+          <Select
+            aria-label="Lọc theo trạng thái"
+            value={status}
+            onChange={(e) => changeFilter(setStatus)(e.target.value)}
+            className="w-[180px]"
+          >
+            <option value="">Tất cả trạng thái</option>
+            {Object.entries(STATUS_LABEL).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+          {hasFilter && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFromDate("")
+                setToDate("")
+                setStatus("")
+                setPage(0)
+              }}
+            >
+              Xóa lọc
+            </Button>
+          )}
+        </div>
         {isLoading && (
           <p className="py-6 text-center text-xs text-muted-foreground">Đang tải...</p>
         )}
@@ -92,7 +155,7 @@ export default function ReservationsPage() {
               columns={columns}
               rows={data.content}
               getRowKey={(r) => r.id}
-              empty="Chưa có yêu cầu đặt bàn nào"
+              empty="Không có yêu cầu đặt bàn nào trong khoảng này"
             />
             <Pagination
               page={data.number}

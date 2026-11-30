@@ -4,10 +4,7 @@ import { refreshSession } from "@/lib/axios"
 
 const BASE = import.meta.env.VITE_API_URL
 
-/**
- * Server-Sent Events over fetch (EventSource cannot send the Authorization header).
- * Calls onEvent({ name, data }) for every event and reconnects with backoff if the stream drops.
- */
+
 async function readStream(url, signal, onEvent) {
     const connect = () =>
         fetch(url, {

@@ -20,9 +20,16 @@ import { useReservations, useUpdateReservationStatus } from "@/features/reservat
 import { TableMap } from "../components/table-map"
 import { ReservationDetail } from "../components/reservation-detail"
 import { SeatTableDialog } from "@/features/reservation/components/seat-table-dialog"
-const RESERVATION_PARAMS = { page: 0, size: 50, sort: "reservationTime,desc" }
-
 const ACTIVE_STATUSES = Object.keys(NEXT_ACTIONS)
+
+// From the start of today onward, nearest first, so today's bookings are always on page 0.
+const reservationParams = () => ({
+    page: 0,
+    size: 100,
+    sort: "reservationTime,asc",
+    from: dayjs().startOf("day").format("YYYY-MM-DDTHH:mm:ss"),
+    statuses: ACTIVE_STATUSES.join(","),
+})
 
 const tab = (active) =>
     cn(
@@ -45,7 +52,7 @@ function ReservationStatusCell({ reservation, now }) {
 
 export default function FloorPage() {
     const tablesQuery = useTables()
-    const reservationsQuery = useReservations(RESERVATION_PARAMS)
+    const reservationsQuery = useReservations(reservationParams())
     const updateStatus = useUpdateReservationStatus()
     const removeTable = useDeleteTable()
 
@@ -142,7 +149,7 @@ export default function FloorPage() {
 
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 <KpiCard label="Đang có khách" value={`${occupied} / ${tables.length} bàn`} note={`${occupancy}% công suất`} />
-                <KpiCard label="Đã đặt, chưa đến" value={`${reserved} bàn`} note={`${todayCount} lượt đặt còn xử lý trong ngày`} />
+                <KpiCard label="Khách đã đến, chờ mở bàn" value={`${reserved} bàn`} note={`${todayCount} lượt đặt còn xử lý trong ngày`} />
                 <KpiCard label="Sẵn sàng đón khách" value={`${available} bàn`} note="Có thể xếp khách ngay" />
                 <KpiCard label="Đang bảo trì" value={`${maintenance} bàn`} note="Tạm ngưng sử dụng" />
             </div>

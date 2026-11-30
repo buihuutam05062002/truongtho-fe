@@ -1,6 +1,6 @@
 export const TABLE_STATUS_LABEL = {
     AVAILABLE: "Trống",
-    RESERVED: "Đã đặt trước",
+    RESERVED: "Khách đã đến",
     IN_USE: "Đang sử dụng",
     SERVING: "Đang phục vụ",
     MAINTENANCE: "Đang bảo trì",

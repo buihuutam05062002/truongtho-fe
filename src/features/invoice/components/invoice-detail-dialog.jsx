@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import toast from "react-hot-toast"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { useMe } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
 import { DataTable } from "@/components/dashboard/data-table"
 import { InfoRow } from "@/components/dashboard/info-row"
@@ -56,7 +57,12 @@ export function InvoiceDetailDialog({ invoiceId, onClose }) {
         }
         if (status === "PAID") toast.success("Đã nhận thanh toán chuyển khoản")
     })
-    const canPay = isPending && Number(invoice?.totalAmount) > 0
+    const { data: me } = useMe()
+    const canCancel = !!me?.roles?.includes("ROLE_ADMIN") || (!!invoice?.employeeId && invoice.employeeId === me?.id)
+    const total = Number(invoice?.totalAmount) || 0
+    // QR needs a real amount; cash may close a fully-discounted (0 ₫) bill that still has items.
+    const canPayQr = isPending && total > 0
+    const canPay = isPending && (total > 0 || (total === 0 && (invoice?.details?.length ?? 0) > 0))
     const busy =
         payCash.isPending ||
         createQr.isPending ||
@@ -175,10 +181,11 @@ export function InvoiceDetailDialog({ invoiceId, onClose }) {
 
                             {isPending && (
                                 <div className="flex flex-wrap justify-end gap-2">
-                                    <Button variant="outline" disabled={busy} onClick={() => setConfirmCancel(true)}>
+                                    <Button variant="outline" disabled={busy || !canCancel} onClick={() => setConfirmCancel(true)}
+                                        title={canCancel ? undefined : "Chỉ người mở hóa đơn hoặc quản trị viên được hủy"}>
                                         Hủy đơn
                                     </Button>
-                                    <Button variant="outline" disabled={busy || !canPay} onClick={handleQr}>
+                                    <Button variant="outline" disabled={busy || !canPayQr} onClick={handleQr}>
                                         {qrUrl ? "Tạo lại mã QR" : "Thanh toán QR"}
                                     </Button>
                                     <Button disabled={busy || !canPay} onClick={() => payCash.mutate(invoiceId)}>

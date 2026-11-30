@@ -10,13 +10,3 @@ export const reservationSchema = z.object({
 })
 
 
-const ok = {
-    contactName: "tam",
-    contactPhone: "0918132062",
-    reservationTime:"2030-01-01T19:00",
-    partySize: 4,
-    note: "Chẳng có gì"
-}
-
-const temp =  reservationSchema.safeParse({...ok, contactPhone: "0918132062"}).success;
-console.log(temp)

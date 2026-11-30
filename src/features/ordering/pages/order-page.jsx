@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog"
+import { useMe } from "@/features/auth/hooks"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/dashboard/panel"
 import { Button } from "@/components/ui/button"
@@ -10,6 +12,7 @@ import {
     useCreateInvoice,
     useDetachCustomer,
     useInvoice,
+    MERGE_CONFLICT_CODE,
     useMergeTable,
     useMoveTable,
     useRedeemPoints,
@@ -26,6 +29,8 @@ export default function OrderPage() {
     const [tableId, setTableId] = useState(null)
     const [payingId, setPayingId] = useState(null)
     const [action, setAction] = useState(null) 
+    const [mergeConflict, setMergeConflict] = useState(null)
+    const { data: me } = useMe()
     const tables = Array.isArray(tablesQuery.data) ? tablesQuery.data : []
     const table = tables.find((t) => t.id === tableId) ?? null
     const serving = table?.tableStatus === "SERVING"
@@ -53,12 +58,22 @@ export default function OrderPage() {
                 { onSuccess: () => { setTableId(otherTableId); setAction(null) } }
             )
         } else {
-            mergeTable.mutate(
-                { invoiceId: invoice.id, fromTableId: otherTableId },
-                { onSuccess: () => setAction(null) }
-            )
+            runMerge(otherTableId, false)
         }
     }
+    const runMerge = (fromTableId, confirm) =>
+        mergeTable.mutate(
+            { invoiceId: invoice.id, fromTableId, confirm },
+            {
+                onSuccess: () => { setMergeConflict(null); setAction(null) },
+                onError: (err) => {
+                    if (err.code === MERGE_CONFLICT_CODE) setMergeConflict({ fromTableId, message: err.message })
+                },
+            }
+        )
+    // Staff can add items and take payment on any bill, but only the opener (or an admin) can move/merge/cancel.
+    const isAdmin = !!me?.roles?.includes("ROLE_ADMIN")
+    const canManage = isAdmin || (!!invoice?.employeeId && invoice.employeeId === me?.id)
     const busy =
         addDetail.isPending ||
         updateDetail.isPending ||
@@ -94,7 +109,10 @@ export default function OrderPage() {
             )}
 
             {table && !serving && (
-                <Panel title={`${table.name} đang trống`} description={`${table.capacity} chỗ`}>
+                <Panel
+                    title={table.tableStatus === "RESERVED" ? `${table.name} — khách đã đến` : `${table.name} đang trống`}
+                    description={`${table.capacity} chỗ`}
+                >
                     <Button disabled={createInvoice.isPending} onClick={() => createInvoice.mutate(table.id)}>
                         Mở bàn và gọi món
                     </Button>
@@ -111,10 +129,12 @@ export default function OrderPage() {
             )}
             {table && serving && invoice && (
                 <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setAction("move")}>
+                    <Button variant="outline" size="sm" disabled={!canManage} onClick={() => setAction("move")}
+                        title={canManage ? undefined : "Chỉ người mở hóa đơn hoặc quản trị viên được chuyển bàn"}>
                         Chuyển bàn
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => setAction("merge")}>
+                    <Button variant="outline" size="sm" disabled={!canManage} onClick={() => setAction("merge")}
+                        title={canManage ? undefined : "Chỉ người mở hóa đơn hoặc quản trị viên được gộp bàn"}>
                         Gộp bàn
                     </Button>
                 </div>
@@ -151,6 +171,15 @@ export default function OrderPage() {
                     onConfirm={handleTransfer}
                 />
             )}
+            <ConfirmDialog
+                open={!!mergeConflict}
+                title="Xác nhận gộp bàn"
+                description={mergeConflict?.message}
+                confirmLabel="Vẫn gộp"
+                pending={mergeTable.isPending}
+                onConfirm={() => runMerge(mergeConflict.fromTableId, true)}
+                onCancel={() => setMergeConflict(null)}
+            />
             {payingId && (
                 <InvoiceDetailDialog key={payingId} invoiceId={payingId} onClose={() => setPayingId(null)} />
             )}

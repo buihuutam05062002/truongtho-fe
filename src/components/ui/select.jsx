@@ -1,10 +1,7 @@
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-/**
- * Select native, cao 38px theo Figma (nền `background`, viền `input`, radius 6, chữ 12px).
- * iconSide="start": mũi tên đứng trước chữ (nút lọc "Tất cả vai trò" trong Figma).
- */
+
 export function Select({ className, iconSide = "end", children, ...props }) {
   return (
     <div className={cn("relative", className)}>
