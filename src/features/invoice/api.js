@@ -21,7 +21,8 @@ export const invoiceApi = {
     createSePay: (invoiceId) => api.post(`/invoices/${invoiceId}/payments/sepay`),
 
     moveTable: (id, toTableId) => api.post(`/invoices/${id}/move-table`, null, { params: { toTableId } }),
-    mergeTable: (id, fromTableId) => api.post(`/invoices/${id}/merge-table`, null, { params: { fromTableId } }),
+    mergeTable: (id, fromTableId, confirm = false) =>
+        api.post(`/invoices/${id}/merge-table`, null, { params: { fromTableId, confirm } }),
 
     applyVoucher: (id, code) => api.put(`/invoices/${id}/voucher`, { code }),
     removeVoucher: (id) => api.delete(`/invoices/${id}/voucher`),

@@ -127,17 +127,22 @@ export const useMoveTable = () => {
     })
 }
 
+export const MERGE_CONFLICT_CODE = "3101"
+
 export const useMergeTable = () => {
     const refresh = useRefresh()
     const qc = useQueryClient()
     return useMutation({
-        mutationFn: ({ invoiceId, fromTableId }) => invoiceApi.mergeTable(invoiceId, fromTableId),
+        mutationFn: ({ invoiceId, fromTableId, confirm }) => invoiceApi.mergeTable(invoiceId, fromTableId, confirm),
         onSuccess: (invoice) => {
             refresh()
             qc.setQueryData(["invoice", invoice.id], invoice)
             toast.success("Đã gộp bàn")
         },
-        onError: (err) => toast.error(err.message),
+        // 3101 = needs the user's confirmation; the page shows a dialog instead of a toast.
+        onError: (err) => {
+            if (err.code !== MERGE_CONFLICT_CODE) toast.error(err.message)
+        },
     })
 }
 
